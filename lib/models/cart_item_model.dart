@@ -1,3 +1,5 @@
+import 'product_model.dart';
+
 class CartItem {
   final String productId;
   final String productName;
@@ -20,6 +22,50 @@ class CartItem {
   });
 
   double get total => quantity * price;
+
+  // ✅ MÉTODO PARA CREAR DESDE PRODUCT (CORREGIDO)
+  factory CartItem.fromProduct(Product product, {int quantity = 1}) {
+    return CartItem(
+      productId: product.id,
+      productName: product.name,
+      brand: product.brand,
+      quantity: quantity,
+      price: product.price,
+      calories: product.calories,
+      image: product.image,
+      nutrients: product.nutrients,
+    );
+  }
+
+  // ✅ MÉTODO PARA CONVERTIR A PRODUCT
+  Product toProduct() {
+    return Product(
+      id: productId,
+      name: productName,
+      brand: brand,
+      calories: calories,
+      price: price,
+      image: image ?? '',
+      nutrients: nutrients ?? {},
+    );
+  }
+
+  // ✅ MÉTODO PARA ACTUALIZAR CANTIDAD
+  CartItem copyWith({
+    int? quantity,
+    double? price,
+  }) {
+    return CartItem(
+      productId: productId,
+      productName: productName,
+      brand: brand,
+      quantity: quantity ?? this.quantity,
+      price: price ?? this.price,
+      calories: calories,
+      image: image,
+      nutrients: nutrients,
+    );
+  }
 
   Map<String, dynamic> toMap() {
     return {
@@ -50,26 +96,19 @@ class CartItem {
     );
   }
 
-  // Método para crear CartItem desde Product
-  factory CartItem.fromProduct({
-    required String productId,
-    required String productName,
-    required String brand,
-    required double price,
-    required double calories,
-    String? image,
-    Map<String, double>? nutrients,
-    int quantity = 1,
-  }) {
-    return CartItem(
-      productId: productId,
-      productName: productName,
-      brand: brand,
-      quantity: quantity,
-      price: price,
-      calories: calories,
-      image: image,
-      nutrients: nutrients,
-    );
+  @override
+  String toString() {
+    return 'CartItem(product: $productName, quantity: $quantity, total: \$$total)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is CartItem && other.productId == productId;
+  }
+
+  @override
+  int get hashCode {
+    return productId.hashCode;
   }
 }

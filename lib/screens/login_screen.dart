@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import 'register_screen.dart';
-import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   @override
@@ -25,14 +24,18 @@ class _LoginScreenState extends State<LoginScreen> {
         _emailController.text.trim(),
         _passwordController.text.trim(),
       );
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => HomeScreen()),
-      );
     } catch (e) {
+      // ✅ AQUÍ VA EL CÓDIGO MEJORADO PARA MANEJO DE ERRORES
+      String errorMessage = e.toString();
+
+      // Usar el error del provider si está disponible
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      if (authProvider.error != null) {
+        errorMessage = authProvider.error!;
+      }
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
+        SnackBar(content: Text('Error: $errorMessage')),
       );
     } finally {
       setState(() => _isLoading = false);

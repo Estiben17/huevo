@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/food_api_service.dart';
 import '../models/product_model.dart';
+import '../providers/cart_provider.dart';
 
 class ProductsScreen extends StatefulWidget {
   @override
@@ -35,7 +37,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Future<void> _loadInitialProducts() async {
     setState(() => _isLoading = true);
     try {
-      // ✅ USAR EL NUEVO MÉTODO INTELIGENTE
       final products = await FoodApiService.searchProductsSmart('huevo');
       setState(() => _products = products);
     } catch (e) {
@@ -54,11 +55,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // ✅ USAR EL NUEVO MÉTODO INTELIGENTE
       final products = await FoodApiService.searchProductsSmart(_searchQuery);
       setState(() => _products = products);
 
-      // ✅ MOSTRAR MENSAJE INFORMATIVO MEJORADO
       if (products.isNotEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -92,13 +91,33 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   void _loadExampleProducts() {
     setState(() {
-      _products = FoodApiService.getMockProducts(_searchQuery); // ✅ MÉTODO PÚBLICO
+      _products = FoodApiService.getMockProducts(_searchQuery);
     });
   }
 
   void _clearSearch() {
     _searchController.clear();
     _loadInitialProducts();
+  }
+
+  // ✅ AÑADIR AL CARRITO - CORREGIDO
+  void _addToCart(Product product) {
+    // Obtener el CartProvider y agregar el producto
+    final cartProvider = Provider.of<CartProvider>(context, listen: false);
+    cartProvider.addProduct(product);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('"${product.name}" añadido al carrito'),
+        duration: Duration(seconds: 2),
+        action: SnackBarAction(
+          label: 'Ver Carrito',
+          onPressed: () {
+            Navigator.pushNamed(context, '/cart');
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -118,7 +137,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
       ),
       body: Column(
         children: [
-          // ✅ BARRA DE BÚSQUEDA MEJORADA
           Padding(
             padding: EdgeInsets.all(16.0),
             child: Column(
@@ -140,7 +158,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   onSubmitted: (_) => _searchProducts(),
                 ),
                 SizedBox(height: 10),
-                // ✅ BOTONES DE BÚSQUEDA RÁPIDA
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -221,7 +238,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
           ),
         ],
       ),
-      // ✅ BOTÓN FLOTANTE PARA BÚSQUEDA RÁPIDA
       floatingActionButton: _searchQuery.isNotEmpty
           ? FloatingActionButton(
         onPressed: _searchProducts,
@@ -233,9 +249,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
     );
   }
 
-  // ✅ WIDGET PARA BÚSQUEDA RÁPIDA
   Widget _buildQuickSearchChip(String label) {
-    final query = label.split(' ')[1].toLowerCase(); // Tomar solo la palabra después del emoji
+    final query = label.split(' ')[1].toLowerCase();
     return Container(
       margin: EdgeInsets.only(right: 8),
       child: ActionChip(
@@ -250,7 +265,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
     );
   }
 
-  // ✅ TARJETA DE PRODUCTO MEJORADA
   Widget _buildProductCard(Product product) {
     return Card(
       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -260,7 +274,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ÍCONO DEL PRODUCTO
             Container(
               width: 60,
               height: 60,
@@ -276,7 +289,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
             SizedBox(width: 16),
 
-            // INFORMACIÓN DEL PRODUCTO
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -303,7 +315,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
                   SizedBox(height: 8),
 
-                  // INFORMACIÓN NUTRICIONAL
                   Row(
                     children: [
                       _buildNutrientChip('${product.calories.toStringAsFixed(0)} cal'),
@@ -315,7 +326,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
                   SizedBox(height: 8),
 
-                  // PRECIO Y BOTÓN
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -349,7 +359,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
     );
   }
 
-  // ✅ ÍCONO DINÁMICO SEGÚN EL PRODUCTO
   Widget _getProductIcon(String productName) {
     final name = productName.toLowerCase();
 
@@ -365,7 +374,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
     return Icon(Icons.shopping_basket, color: Colors.grey, size: 30);
   }
 
-  // ✅ CHIP DE NUTRIENTES
   Widget _buildNutrientChip(String text) {
     return Chip(
       label: Text(
@@ -375,22 +383,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
       backgroundColor: Colors.blue[50],
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       visualDensity: VisualDensity.compact,
-    );
-  }
-
-  // ✅ AÑADIR AL CARRITO
-  void _addToCart(Product product) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('"${product.name}" añadido al carrito'),
-        duration: Duration(seconds: 2),
-        action: SnackBarAction(
-          label: 'Deshacer',
-          onPressed: () {
-            // Aquí iría la lógica para remover del carrito
-          },
-        ),
-      ),
     );
   }
 }

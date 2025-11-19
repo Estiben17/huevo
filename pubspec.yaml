@@ -13,11 +13,12 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.2
   http: ^1.1.0
-  firebase_core: ^2.24.0
+  firebase_core: ^2.32.0
   cloud_firestore: ^4.14.0
   firebase_auth: ^4.17.2
   provider: ^6.1.1
   intl: ^0.18.1
+  shared_preferences: ^2.2.2
 
 dev_dependencies:
   flutter_test:

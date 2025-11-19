@@ -18,6 +18,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String _selectedRole = 'cliente';
   bool _isLoading = false;
 
+  // En register_screen.dart, actualiza el método _register()
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
     if (_passwordController.text != _confirmPasswordController.text) {
@@ -36,11 +37,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _passwordController.text.trim(),
         _selectedRole,
       );
-
-      Navigator.pushReplacementNamed(context, '/home');
     } catch (e) {
+      // ✅ AQUÍ EL MISMO CÓDIGO MEJORADO
+      String errorMessage = e.toString();
+
+      // Usar el error del provider si está disponible
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      if (authProvider.error != null) {
+        errorMessage = authProvider.error!;
+      }
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error al registrar: $e')),
+        SnackBar(content: Text('Error: $errorMessage')),
       );
     } finally {
       setState(() => _isLoading = false);
@@ -88,10 +96,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     labelText: 'Nombre Completo',
                     prefixIcon: Icon(Icons.person),
                     border: OutlineInputBorder(),
+                    filled: true,
+                    fillColor: Colors.white,
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Por favor ingresa tu nombre';
+                    }
+                    if (value.length < 2) {
+                      return 'El nombre debe tener al menos 2 caracteres';
                     }
                     return null;
                   },
@@ -104,13 +117,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     labelText: 'Email',
                     prefixIcon: Icon(Icons.email),
                     border: OutlineInputBorder(),
+                    filled: true,
+                    fillColor: Colors.white,
                   ),
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Por favor ingresa tu email';
                     }
-                    if (!value.contains('@')) {
+                    if (!value.contains('@') || !value.contains('.')) {
                       return 'Email inválido';
                     }
                     return null;
@@ -124,6 +139,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     labelText: 'Tipo de Usuario',
                     prefixIcon: Icon(Icons.people),
                     border: OutlineInputBorder(),
+                    filled: true,
+                    fillColor: Colors.white,
                   ),
                   items: [
                     DropdownMenuItem(
@@ -140,6 +157,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       _selectedRole = value!;
                     });
                   },
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Por favor selecciona un tipo de usuario';
+                    }
+                    return null;
+                  },
                 ),
                 SizedBox(height: 16),
 
@@ -149,6 +172,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     labelText: 'Contraseña',
                     prefixIcon: Icon(Icons.lock),
                     border: OutlineInputBorder(),
+                    filled: true,
+                    fillColor: Colors.white,
                   ),
                   obscureText: true,
                   validator: (value) {
@@ -169,8 +194,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     labelText: 'Confirmar Contraseña',
                     prefixIcon: Icon(Icons.lock_outline),
                     border: OutlineInputBorder(),
+                    filled: true,
+                    fillColor: Colors.white,
                   ),
                   obscureText: true,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Por favor confirma tu contraseña';
+                    }
+                    return null;
+                  },
                 ),
                 SizedBox(height: 30),
 
@@ -184,23 +217,39 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.orange,
                       foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     child: Text(
                       'Registrarse',
-                      style: TextStyle(fontSize: 18),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
                 SizedBox(height: 16),
 
-                TextButton(
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (context) => LoginScreen()),
-                    );
-                  },
-                  child: Text('¿Ya tienes cuenta? Inicia sesión aquí'),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('¿Ya tienes cuenta?'),
+                    SizedBox(width: 8),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(builder: (context) => LoginScreen()),
+                        );
+                      },
+                      child: Text(
+                        'Inicia sesión aquí',
+                        style: TextStyle(
+                          color: Colors.orange[800],
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

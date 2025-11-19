@@ -215,7 +215,7 @@ class FoodApiService {
     ).toList();
   }
 
-  // ✅ MÉTODO PRIVADO (solo se usa internamente)
+  //  METODO PRIVADO (solo se usa internamente)
   static bool _matchesCategory(String query, String productName) {
     final categoryMap = {
       'leche': ['leche', 'lácteo', 'yogur'],

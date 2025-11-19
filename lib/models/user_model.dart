@@ -19,9 +19,11 @@ class UserModel {
     required this.createdAt,
   });
 
-  factory UserModel.fromFirestore(Map<String, dynamic> data, String uid) {
+  // Constructor desde Firestore
+  factory UserModel.fromFirestore(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
     return UserModel(
-      uid: uid,
+      uid: doc.id,
       name: data['name'] ?? '',
       email: data['email'] ?? '',
       role: data['role'] ?? 'cliente',
@@ -31,6 +33,20 @@ class UserModel {
     );
   }
 
+  // Constructor desde Map (para uso interno)
+  factory UserModel.fromMap(Map<String, dynamic> data, String documentId) {
+    return UserModel(
+      uid: documentId,
+      name: data['name'] ?? '',
+      email: data['email'] ?? '',
+      role: data['role'] ?? 'cliente',
+      phone: data['phone'],
+      address: data['address'],
+      createdAt: (data['createdAt'] as Timestamp).toDate(),
+    );
+  }
+
+  // Convertir a Map para Firestore
   Map<String, dynamic> toFirestore() {
     return {
       'name': name,
@@ -41,4 +57,67 @@ class UserModel {
       'createdAt': Timestamp.fromDate(createdAt),
     };
   }
+
+  // Convertir a Map para uso interno
+  Map<String, dynamic> toMap() {
+    return {
+      'uid': uid,
+      'name': name,
+      'email': email,
+      'role': role,
+      'phone': phone,
+      'address': address,
+      'createdAt': createdAt.millisecondsSinceEpoch,
+    };
+  }
+
+  // Método para actualizar propiedades
+  UserModel copyWith({
+    String? name,
+    String? email,
+    String? role,
+    String? phone,
+    String? address,
+  }) {
+    return UserModel(
+      uid: uid,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      role: role ?? this.role,
+      phone: phone ?? this.phone,
+      address: address ?? this.address,
+      createdAt: createdAt,
+    );
+  }
+
+  // Propiedades computadas
+  bool get isAdmin => role == 'administrador' || role == 'admin';
+  bool get isClient => role == 'cliente' || role == 'client';
+
+  String get displayRole {
+    switch (role) {
+      case 'admin':
+      case 'administrador':
+        return 'Administrador';
+      case 'client':
+      case 'cliente':
+        return 'Cliente';
+      default:
+        return 'Usuario';
+    }
+  }
+
+  @override
+  String toString() {
+    return 'UserModel(uid: $uid, name: $name, email: $email, role: $role)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is UserModel && other.uid == uid;
+  }
+
+  @override
+  int get hashCode => uid.hashCode;
 }
